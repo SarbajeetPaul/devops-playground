@@ -67,4 +67,17 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
-          cache-to: type=gha,mode=max  
+          cache-to: type=gha,mode=max
+
+  api-tests:
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cp .env.example .env
+      - run: docker compose --profile test build
+      - run: docker compose --profile test run --rm api-tests
+      - if: failure()
+        run: docker compose --profile test logs
+      - if : always()
+        run: docker compose --profile test down -v
