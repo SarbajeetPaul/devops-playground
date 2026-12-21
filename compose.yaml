@@ -23,5 +23,13 @@ services:
       db:
         condition: service_healthy
 
+  api-tests:
+    build: ./api-tests
+    profiles: ["test"]
+    environment:
+      BASE_URL: http://api:8080
+    depends_on:
+      - api
+
 volumes:
   pgdata:
